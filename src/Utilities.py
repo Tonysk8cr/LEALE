@@ -17,6 +17,8 @@ class Utilities:
     Here we also set up logging for the application.
     """
 
+    SOURCE_FILE = "source.json"  # in each sequence folder: the video and signer it was extracted from
+
     @staticmethod
     def get_video_paths(directory, extensions=(".mp4", ".avi", ".mov")):
         """Devuelve una lista de rutas de videos en el directorio dado."""
@@ -25,43 +27,19 @@ class Utilities:
             return [str(dir_path)] if dir_path.suffix.lower() in extensions else []
         return [str(f) for f in dir_path.iterdir() if f.suffix.lower() in extensions]
 
-
     @staticmethod
-    def get_video_by_action(parent_directory, extensions=(".mp4", ".avi", ".mov")):
-        """Devuelve un diccionario con claves como el nombre de la acción y valores como las rutas de video correspondientes."""
+    def get_video_by_action(parent_directory, extensions=(".mp4", ".avi", ".mov"), actions=None):
+        """Devuelve un diccionario con claves como el nombre de la acción y valores como las rutas de video correspondientes.
+        Si se pasa actions, se ignoran las carpetas que no estén en esa lista."""
         video_dict = {}
         parent_path = Path(parent_directory)
+        wanted = None if actions is None else {a.upper() for a in actions}
         for class_folder in parent_path.iterdir():
-            if class_folder.is_dir():
+            if class_folder.is_dir() and (wanted is None or class_folder.name.upper() in wanted):
                 videos = [str(f) for f in class_folder.iterdir() if f.suffix.lower() in extensions]
                 if videos:
                     video_dict[class_folder.name.upper()] = videos
         return video_dict
-
-    @staticmethod
-    def training_paths():
-        # Test videos path
-        base_dir = Path(__file__).resolve().parent
-        video_path = base_dir / "Test_Videos"
-        # mp data path
-        mp_data_path = base_dir / "MP_Data"
-        #Unedited videos path
-        unedited_videos= base_dir / "Unedited_videos"
-        return str(video_path), str(mp_data_path), str(unedited_videos)
-
-    def model_route():
-        # obtain model route
-        base_dir = Path(__file__).resolve().parent
-        model_path = base_dir.parent.parent / "action_recognition_model.keras"
-        if model_path.exists():
-            return str(model_path.resolve())
-        model_path = base_dir.parent / "action_recognition_model.keras"
-        return str(model_path.resolve())
-
-    @staticmethod
-    def flip_horizontal(frame):
-        """Devuelve el frame volteado horizontalmente."""
-        return cv2.flip(frame, 1)
 
     @staticmethod
     def random_augmentation(frame):
@@ -83,19 +61,15 @@ class Utilities:
     def setup_logging(log_file="app.log"):
         logging.basicConfig(filename=log_file, level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
         return logging.getLogger(__name__)
-    
 
     @staticmethod
-    def get_last_successful_keypoints(
-        video_path: str, confidence: float, transform=None
-    ) -> tuple[np.ndarray | None, bool]:
+    def get_last_successful_keypoints(video_path: str, confidence: float) -> tuple[np.ndarray | None, bool]:
         """
         Processes a video to find the keypoints from the last frame with successful landmark detection.
 
         Args:
             video_path: Path to the video file.
             confidence: Detection confidence for the model.
-            transform: An optional transformation to apply to each frame.
 
         Returns:
             A tuple containing:
@@ -117,11 +91,8 @@ class Utilities:
                 if not ret:
                     break
 
-                if transform:
-                    frame = transform(frame)
-
                 # Drawing is no longer handled by this function
-                image, keypoints, success = holistic.process_frame(frame, draw_results=False)
+                _, keypoints, success = holistic.process_frame(frame, draw_results=False)
 
                 if success:
                     last_keypoints = keypoints

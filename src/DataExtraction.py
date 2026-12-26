@@ -1,6 +1,8 @@
 # Developed by Anthony Villalobos 08/01/2025
 # Updated by Anthony Villalobos 23/09/2025
 
+import json
+import re
 from pathlib import Path
 
 import cv2
@@ -21,10 +23,18 @@ class DataExtractor:
 
     @staticmethod
     def _clear_sequence(sequence_dir):
-        """Delete the .npy files of a sequence but keep its folder."""
+        """Delete the .npy files and the source of a sequence but keep its folder."""
         sequence_dir.mkdir(parents=True, exist_ok=True)
+        (sequence_dir / Utilities.SOURCE_FILE).unlink(missing_ok=True)
         for npy in sequence_dir.glob("*.npy"):
             npy.unlink()
+
+    @staticmethod
+    def _write_source(sequence_dir, video):
+        """Record which video and signer a sequence comes from, so labelling can keep them in one split."""
+        signer = re.search(r"\(([^\W\d_]+)\)", video.stem)  # HOLA1(YO).mp4; letters only, "HOLA (1).mp4" is a copy
+        source = {"source_video": video.name, "signer_id": signer.group(1).upper() if signer else None}
+        (sequence_dir / Utilities.SOURCE_FILE).write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
 
     def __init__(self, repetitions, frames_per_sequence, signs, mp_path):
         self.signs = signs
@@ -33,7 +43,7 @@ class DataExtractor:
         self.frames_per_sequence = frames_per_sequence
         self.logger = Utilities.setup_logging()
 
-    def process_video(self, video_path, confidence, transform=None, *, preview=False):
+    def process_video(self, video_path, confidence, *, preview=False):
         """This method is the one in charge of processing the video and extracting the keypoints from the specified video path.
         Variables:
         video_path: The path to the video file or directory containing videos.
@@ -113,6 +123,7 @@ class DataExtractor:
 
                 sequence_dir = self.mp_data / action / str(sequence)
                 self._clear_sequence(sequence_dir)  # no stale frames from earlier runs
+                self._write_source(sequence_dir, current_video)
                 missing = 0  # frames in this sequence saved as zeros
 
                 for i, frame_idx in enumerate(frame_indices):
@@ -130,9 +141,7 @@ class DataExtractor:
                         missing += 1
                         continue
 
-                    if transform:
-                        frame = transform(frame)
-
+                    # never mirror the frame: live detection doesn't, and it would swap the hands
                     image, keypoints, success = holistic.process_frame(frame, draw_results=preview)
                     if preview:
                         cv2.imshow("Video Detection", image)

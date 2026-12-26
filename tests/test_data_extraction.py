@@ -30,7 +30,7 @@ class TestDataExtractor(unittest.TestCase):
             "cv2": self.cv2,
             "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=self.holistic),
         }
-        source = Path(__file__).resolve().parents[1] / "Model" / "Test"
+        source = Path(__file__).resolve().parents[1] / "src"
         with patch.dict(sys.modules, modules):
             utility_spec = importlib.util.spec_from_file_location("Utilities", source / "Utilities.py")
             utilities = importlib.util.module_from_spec(utility_spec)
@@ -77,6 +77,26 @@ class TestDataExtractor(unittest.TestCase):
             self.extract(directory, repetitions=3)
         self.assertEqual([call.args[0] for call in self.cv2.VideoCapture.call_args_list], [*videos, videos[0]])
 
+    def test_frames_are_not_mirrored(self):
+        """Live detection does not mirror the webcam, so training frames must reach MediaPipe as they were read."""
+        directory = self.root / "hello"
+        directory.mkdir()
+        read_frame = self.capture.read.return_value[1]
+        process_frame = self.holistic.return_value.__enter__.return_value.process_frame
+        with patch.object(self.module.Utilities, "get_video_paths", return_value=[str(directory / "a.mp4")]):
+            for path in (directory, self.root / "hello.mp4"):
+                with self.subTest(path=path.name):
+                    process_frame.reset_mock()
+                    self.extract(path, repetitions=2)
+                    self.assertEqual(process_frame.call_count, 4)
+                    for call in process_frame.call_args_list:
+                        self.assertIs(call.args[0], read_frame)
+
+    def test_no_module_mirrors_frames(self):
+        for path in (Path(__file__).resolve().parents[1] / "src").glob("*.py"):
+            with self.subTest(file=path.name):
+                self.assertNotIn("cv2.flip", path.read_text(encoding="utf-8"))
+
     def test_short_video_warning_reports_requested_frame_count(self):
         output = self.extract(self.root / "hello.mp4", repetitions=1, frames=5)
         self.assertIn("menos que los 5 necesarios", output)
@@ -95,6 +115,31 @@ class TestDataExtractor(unittest.TestCase):
         output = self.extract(self.root / "hello.mp4", repetitions=1)
         self.assertEqual(list(sequence.glob("*.npy")), [])
         self.assertIn("0 secuencias guardadas, 1 descartadas", output)
+
+
+class TestVideoReview(unittest.TestCase):
+    """Menu option 4 saves nothing, so analysing the same video more than once is wasted time."""
+
+    def test_each_video_is_analysed_once(self):
+        utilities = MagicMock()
+        utilities.get_video_by_action.return_value = {"HELLO": ["a.mp4", "b.mp4"], "BYE": ["c.mp4"]}
+        utilities.get_last_successful_keypoints.side_effect = [([1.0], True), (None, False), ([1.0], True)]
+        stubs = {
+            "DataExtraction": types.SimpleNamespace(DataExtractor=MagicMock()),
+            "Utilities": types.SimpleNamespace(Utilities=utilities),
+        }
+        source = Path(__file__).resolve().parents[1] / "src" / "VideoBatchProcessor.py"
+        with patch.dict(sys.modules, stubs):
+            spec = importlib.util.spec_from_file_location("batch_processor_under_test", source)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        processor = module.VideoBatchProcessor("videos", 100, ["HELLO", "BYE"], 30, 0.5, "mp")
+        output = StringIO()
+        with redirect_stdout(output):
+            processor.train()
+        analysed = [call.args[0] for call in utilities.get_last_successful_keypoints.call_args_list]
+        self.assertEqual(analysed, ["a.mp4", "b.mp4", "c.mp4"])
+        self.assertIn("Procesados: 3 videos", output.getvalue())
 
 
 if __name__ == "__main__":

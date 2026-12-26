@@ -1,8 +1,9 @@
 class Strings:
     class MainMenu:
         WELCOME_MESSAGE = (
-            "Bienvenido a LETW, el sistema encargado de crear modelos de reconocimiento de lenguaje de señas"
-            "\nPara más información visite: https://github.com/Tonysk8cr/LETW"
+            "Bienvenido a LEALE, el sistema encargado de crear modelos de reconocimiento de lenguaje de señas"
+            "\nPara más información visite: https://github.com/Tonysk8cr/LEALE"
+            "\nVisite nuestro sitio web: https://lealecr.com/"
             "\nDesarrollado por @Tonysk8cr \n"
         )
         HEADER = "Hola, seleccione una opción:"
@@ -42,7 +43,9 @@ class Strings:
         )
         INPUT_OPTION = "Seleccione una opción: "
         EXTRACTING_SPECIFIC = "Extrayendo datos de un video específico..."
-        NO_VIDEO_SPECIFIED = "Ruta no valida o inexistente, no se procesará ningún video. Regresando al menú principal...\n"
+        NO_VIDEO_SPECIFIED = (
+            "Ruta no valida o inexistente, no se procesará ningún video. Regresando al menú principal...\n"
+        )
         EXTRACTING_ALL = "Extrayendo datos de todos los videos de un directorio padre"
         INPUT_VIDEO_PATH = "Ingrese la ruta del video específico: "
 

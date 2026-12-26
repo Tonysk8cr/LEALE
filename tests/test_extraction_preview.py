@@ -22,8 +22,9 @@ class TestExtractionPreview(unittest.TestCase):
         self.holistic = MagicMock()
         self.holistic.return_value.__enter__.return_value.process_frame.return_value = ("image", "keypoints", True)
         self.utilities = MagicMock()
+        self.utilities.SOURCE_FILE = "source.json"
         self.utilities.get_video_paths.return_value = [str(self.root / "hello.mp4")]
-        source = Path(__file__).resolve().parents[1] / "Model" / "Test"
+        source = Path(__file__).resolve().parents[1] / "src"
         modules = {"cv2": self.cv2, "numpy": self.numpy}
         for name, attribute, value in (
             ("Utilities", "Utilities", self.utilities),
