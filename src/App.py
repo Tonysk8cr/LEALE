@@ -157,7 +157,9 @@ def _get_user_confidence(current_confidence: float) -> float:
     return current_confidence
 
 
-def _create_video_processor(ctx: Context, confidence: float, directory: str | None = None) -> VideoBatchProcessor:
+def _create_video_processor(
+    ctx: Context, confidence: float, directory: str | None = None, *, preview: bool = False
+) -> VideoBatchProcessor:
     """Helper to create a VideoBatchProcessor instance with current context."""
     return VideoBatchProcessor(
         directory=directory,
@@ -166,6 +168,7 @@ def _create_video_processor(ctx: Context, confidence: float, directory: str | No
         frames=ctx.frames,
         confidence=confidence,
         mp_path=ctx.mp_path,
+        preview=preview,
     )
 
 
@@ -192,6 +195,10 @@ def cmd_extract_data_from_videos(ctx: Context) -> bool:
     user_choice = input(Strings.ExtractData.INPUT_OPTION)
     logger.info(f"El usuario seleccionó {user_choice} en el menú de extracción de datos")
 
+    preview = False
+    if user_choice in ("1", "2"):
+        preview = input("¿Mostrar vista previa durante la extracción? [s/N]: ").strip().lower() == "s"
+
     if user_choice == "1":
         print(Strings.ExtractData.EXTRACTING_SPECIFIC)
         try:
@@ -199,7 +206,7 @@ def cmd_extract_data_from_videos(ctx: Context) -> bool:
             if not single_video_path or not Path(single_video_path).exists():
                 print(Strings.ExtractData.NO_VIDEO_SPECIFIED + "\n")
                 return True
-            processor = _create_video_processor(ctx, confidence, directory=single_video_path)
+            processor = _create_video_processor(ctx, confidence, directory=single_video_path, preview=preview)
             processor.extract_single_path()
         except Exception as e:
             logger.error(f"Error al procesar el video específico: {e}")
@@ -207,7 +214,7 @@ def cmd_extract_data_from_videos(ctx: Context) -> bool:
     elif user_choice == "2":
         try:
             print(Strings.ExtractData.EXTRACTING_ALL)
-            processor = _create_video_processor(ctx, confidence, directory=ctx.video_paths)
+            processor = _create_video_processor(ctx, confidence, directory=ctx.video_paths, preview=preview)
             processor.extract_parent_path()
         except Exception as e:
             logger.error(f"Error al procesar los videos en lote: {e}")

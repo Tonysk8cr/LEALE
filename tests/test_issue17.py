@@ -63,13 +63,13 @@ class TestAppMenus(unittest.TestCase):
         return self.processor_class.call_args.kwargs["directory"]
 
     def test_specific_video_with_empty_path_shows_message(self):
-        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", "")
+        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", "", "")
         self.assertIn("Ruta no valida", out)
         self.processor_class.assert_not_called()
 
     def test_specific_video_with_missing_path_shows_message(self):
         missing = str(Path(self.temp.name) / "nope.mp4")
-        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", missing)
+        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", "", missing)
         self.assertIn("Ruta no valida", out)
         self.processor_class.assert_not_called()
 
@@ -77,7 +77,7 @@ class TestAppMenus(unittest.TestCase):
         video = Path(self.temp.name) / "hola.mp4"
         video.touch()
         # Windows "Copy as path" wraps the path in quotes
-        self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", f'"{video}"')
+        self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", "", f'"{video}"')
         self.assertEqual(self.directory_passed(), str(video))
         self.processor_class.return_value.extract_single_path.assert_called_once()
 
@@ -85,16 +85,16 @@ class TestAppMenus(unittest.TestCase):
         video = Path(self.temp.name) / "hola.mp4"
         video.touch()
         self.processor_class.return_value.extract_single_path.side_effect = OSError("disk")
-        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", str(video))
+        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "1", "", str(video))
         self.assertIn("Error al procesar el video específico: disk", out)
 
     def test_extract_all_uses_configured_folder(self):
-        self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "2")
+        self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "2", "")
         self.assertEqual(self.directory_passed(), self.ctx.video_paths)
 
     def test_extract_all_error_is_reported_not_raised(self):
         self.processor_class.return_value.extract_parent_path.side_effect = FileNotFoundError("gone")
-        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "2")
+        out = self.run_menu(self.app.cmd_extract_data_from_videos, "0.5", "2", "")
         self.assertIn("Error al procesar los videos en lote: gone", out)
 
     def test_batch_uses_configured_folder(self):

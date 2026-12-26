@@ -19,7 +19,7 @@ class VideoBatchProcessor:
         frames: Number of frames per sequence.
     """
 
-    def __init__(self, directory, repetitions, signs, frames, confidence, mp_path):
+    def __init__(self, directory, repetitions, signs, frames, confidence, mp_path, preview=False):
         self.directory = directory  # Here we store the directory where the videos are located
         self.data_extractor = DataExtractor(
             repetitions=repetitions, signs=signs, frames_per_sequence=frames, mp_path=mp_path
@@ -30,6 +30,7 @@ class VideoBatchProcessor:
         self.logger = Utilities.setup_logging()
         self.confidence = confidence
         self.mp_path = mp_path
+        self.preview = preview
 
     def _videos_by_action(self):
         """Videos of the selected signs only; warns about selected signs that have no videos."""
@@ -59,7 +60,7 @@ class VideoBatchProcessor:
             print(f"\n=== Procesando video: {video_path} ===")
             self.logger.info(f"\n=== Procesando video: {video_path} ===")
             # DataExtractor's process_video already handles its own MediapipeHolistic, so no need for get_last_successful_keypoints here
-            self.data_extractor.process_video(video_path, confidence=self.confidence)
+            self.data_extractor.process_video(video_path, confidence=self.confidence, preview=self.preview)
 
         duration = time.perf_counter() - start_time
         print(f"\nExtracción completada\nDuración total: {duration:.2f} segundos")
@@ -106,7 +107,7 @@ class VideoBatchProcessor:
             self.logger.info(f"\n=== Procesando acción: {action} ===")
             action_folder_path = Path(video_paths[0]).parent  # All in the same action folder
 
-            self.data_extractor.process_video(action_folder_path, confidence=self.confidence)
+            self.data_extractor.process_video(action_folder_path, confidence=self.confidence, preview=self.preview)
 
         duration = time.perf_counter() - start_time
         print(f"\nExtracción completada\nDuración total: {duration:.2f} segundos")

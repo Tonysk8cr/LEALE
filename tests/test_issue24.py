@@ -49,7 +49,7 @@ class TestExtractionRecordsSource(TempDirTest):
     def extract(self, video):
         with patch.object(self.module.Utilities, "setup_logging", return_value=MagicMock(spec=logging.Logger)):
             extractor = self.module.DataExtractor(1, 2, ["HOLA"], self.root / "MP_Data")
-        with patch.object(self.module.time, "sleep"), redirect_stdout(StringIO()):
+        with patch("time.sleep", side_effect=AssertionError("unexpected delay")), redirect_stdout(StringIO()):
             extractor.process_video(self.root / video, confidence=0.5)
         return self.root / "MP_Data" / "HOLA" / "0" / "source.json"
 
