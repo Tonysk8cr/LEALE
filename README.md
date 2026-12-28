@@ -73,7 +73,7 @@ Run the menu options in this order:
 |---|---|---|
 | **1** | Crear directorios necesarios | Creates `Test_Videos/`, `MP_Data/` and `Unedited_videos/` in the workspace, with one subfolder per sign. |
 | 2 | Editar y recortar videos | *Not implemented yet.* Does nothing. |
-| **3** | Procesar y extraer datos de video | Extracts keypoints from your videos into `MP_Data/`. Asks for the MediaPipe confidence first. |
+| **3** | Procesar y extraer datos de video | Extracts keypoints from your videos into `MP_Data/`. Asks for the MediaPipe confidence first, then whether to show a preview window: type `s` to show it, or press Enter to extract without it. |
 | 4 | Procesar videos en lote | Runs MediaPipe over the videos so you can check detection. **Saves no data.** |
 | **5** | Label Data | Labels the keypoint sequences and splits them into train, validation and test sets (about 70 / 15 / 15), [without sharing a video or signer](#how-the-data-is-split). |
 | **6** | Train LSTM | Trains the model. Inside its menu, option 3 saves the model with its labels, split and metrics files, and option 4 shows the evaluation report. |

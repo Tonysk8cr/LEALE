@@ -48,6 +48,7 @@ class Strings:
         )
         EXTRACTING_ALL = "Extrayendo datos de todos los videos de un directorio padre"
         INPUT_VIDEO_PATH = "Ingrese la ruta del video específico: "
+        INPUT_PREVIEW = "¿Mostrar vista previa durante la extracción? [s/N]: "
 
     class ProcessBatch:
         MENU = (

@@ -461,7 +461,7 @@ frame_indices = np.linspace(
 1. `cap.set(...)` salta al cuadro elegido y `cap.read()` lo lee.
 2. Si no se puede leer, guarda ceros y suma uno a `missing`.
 3. Si se lee, `holistic.process_frame` saca los números.
-4. `cv2.imshow` muestra el dibujo y `cv2.waitKey(1)` le da tiempo a la ventana para actualizarse.
+4. Solo si pediste la vista previa, `cv2.imshow` muestra el dibujo y `cv2.waitKey(1)` le da tiempo a la ventana para actualizarse.
 5. Guarda los números en `0.npy`, `1.npy`, … Si no encontró a nadie, son ceros y también suma a `missing`.
 
 **¿Por qué guardar ceros en vez de saltar el cuadro?** Para que cada secuencia tenga siempre todos sus archivos.
@@ -472,7 +472,7 @@ frame_indices = np.linspace(
 
 **Decisión: no usar espejo.** Un espejo cambia la mano izquierda por la derecha. El entrenamiento y la cámara deben ver lo mismo.
 
-**Paso 5: aprobar o descartar.** Si faltaron demasiados cuadros, borra la secuencia. Si no, la cuenta como guardada. Después espera un segundo (`time.sleep(1)`) y sigue. Al final muestra cuántas guardó y cuántas descartó.
+**Paso 5: aprobar o descartar.** Si faltaron demasiados cuadros, borra la secuencia. Si no, la cuenta como guardada. Al final muestra cuántas guardó y cuántas descartó.
 
 ---
 
@@ -698,6 +698,7 @@ Las pruebas de `tests/` son inspectores que revisan el código sin cámara, sin 
 | Archivo | Qué vigila |
 |---|---|
 | `test_data_extraction.py` | Los videos se reparten bien y nadie usa espejo |
+| `test_extraction_preview.py` | La ventana de vista previa solo abre si la pides y la extracción no hace pausas |
 | `test_issue5.py` | `config.json`, las señas elegidas y el enlace al sitio web |
 | `test_issue17.py` | Los submenús no se caen con rutas malas |
 | `test_issue19.py` | Los cuadros sin detección no dejan huecos |
@@ -729,9 +730,8 @@ Un buen technical review también cuenta lo que no es perfecto. Esto es lo que m
 
 **Afectan la comodidad**
 
-7. **La pausa de un segundo por secuencia** suma unos 20 minutos con 12 señas y 100 secuencias.
-8. **Las barras de las últimas señas pueden quedar fuera de la imagen.** Cada una ocupa 40 píxeles, y 12 no caben en una cámara de 480 píxeles de alto.
-9. **No se puede repetir una seña seguida** en la frase en vivo.
+7. **Las barras de las últimas señas pueden quedar fuera de la imagen.** Cada una ocupa 40 píxeles, y 12 no caben en una cámara de 480 píxeles de alto.
+8. **No se puede repetir una seña seguida** en la frase en vivo.
 
 **Código que hoy no se usa:** `random_augmentation`, `cmd_video_editing_placeholder` y `get_video_by_name`.
 

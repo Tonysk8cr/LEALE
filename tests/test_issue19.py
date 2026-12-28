@@ -56,7 +56,7 @@ class TestExtraction(unittest.TestCase):
     def extract(self, repetitions=1, frames=3):
         with patch.object(self.module.Utilities, "setup_logging", return_value=self.logger):
             extractor = self.module.DataExtractor(repetitions, frames, ["HOLA"], self.out)
-        with patch.object(self.module.time, "sleep"), redirect_stdout(StringIO()):
+        with patch("time.sleep", side_effect=AssertionError("unexpected delay")), redirect_stdout(StringIO()):
             extractor.process_video(self.root / "hola.mp4", confidence=0.5)
 
     def frame(self, seq, i):
