@@ -1,0 +1,45 @@
+name: Security Audit
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-suffix: audit
+
+      - name: List locked dependencies
+        run: uv export --locked --all-groups --no-emit-project --format requirements-txt -o audit.txt
+
+      - name: Look for vulnerabilities
+        id: audit
+        continue-on-error: true # keep going so the next step can report it
+        run: uvx pip-audit -r audit.txt --disable-pip --require-hashes > report.txt
+
+      - name: Open or update the issue
+        if: steps.audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s report.txt # empty means pip-audit crashed, so fail here
+          { echo '```'; cat report.txt; echo '```'; } > body.md
+          title="Weekly security audit: vulnerable dependencies"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --limit 1 --json number --jq '.[].number')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi

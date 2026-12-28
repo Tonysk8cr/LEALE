@@ -16,6 +16,16 @@ jobs:
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+    - name: Block videos, models and files over 5 MB
+      run: |
+        bad=$(git ls-files ':(icase)*.mov' ':(icase)*.mp4' ':(icase)*.avi' ':(icase)*.mkv' ':(icase)*.h5' ':(icase)*.keras' ':(icase)*.npy')
+        big=$(find . -path ./.git -prune -o -type f -size +5M -print)
+        if [ -n "$bad$big" ]; then
+          echo "::error::These files are not allowed in the repository: $bad$big"
+          echo "$bad" "$big"
+          exit 1
+        fi
+
     - name: Set up uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
