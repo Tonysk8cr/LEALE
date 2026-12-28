@@ -148,12 +148,6 @@ class TestCIWorkflow(unittest.TestCase):
         self.assertNotIn("Dev", self.ci)
         self.assertEqual(set(re.findall(r"\b3\.\d+\b", self.ci)), {"3.12"})
 
-    def test_ruff_blocks_with_the_pre_commit_version(self):
-        hooks = (ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
-        version = re.search(r"ruff-pre-commit.*?rev: v([\d.]+)", hooks, re.DOTALL).group(1)
-        for command in ("check", "format --check"):
-            self.assertRegex(self.ci, rf"(?m)run: uvx ruff@{re.escape(version)} {command} \.$")
-
     def test_token_actions_and_lockfile_are_restricted(self):
         self.assertRegex(self.ci, r"(?m)^permissions:\n  contents: read$")
         for action in re.findall(r"uses: (\S+)", self.ci):

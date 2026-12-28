@@ -17,6 +17,7 @@ Rules for AI assistants working on LEALE, which trains a Keras LSTM to recognize
 - **Every path comes from the workspace.** `App.py` resolves the paths and passes them down, so the app behaves the same from any start folder.
 - **Keras stays backend-neutral.** Import from `keras`, never from `tensorflow`: the same code must run on TensorFlow, PyTorch and JAX.
 - **Say when data or models become outdated.** If a change alters the keypoints, tell the contributor to extract again (option 3), then retrain and save (option 6). If it only alters the model or the training, retraining is enough.
+- **When a file is updated we should modify the tag at the very top with the current date following this format: # Updated by Name Lastname Day/Month/Year**
 
 ## Workflow
 
@@ -49,7 +50,6 @@ Every issue, feature or bug fix includes at least one automated test. Only chang
    ```
    uv run pre-commit run --files <changed files>
    ```
-   Use this instead of `uv run ruff`: the hook pins a different Ruff version, with different results.
 
 What a test must look like:
 
