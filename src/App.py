@@ -197,7 +197,7 @@ def cmd_extract_data_from_videos(ctx: Context) -> bool:
 
     preview = False
     if user_choice in ("1", "2"):
-        preview = input("¿Mostrar vista previa durante la extracción? [s/N]: ").strip().lower() == "s"
+        preview = input(Strings.ExtractData.INPUT_PREVIEW).strip().lower() == "s"
 
     if user_choice == "1":
         print(Strings.ExtractData.EXTRACTING_SPECIFIC)

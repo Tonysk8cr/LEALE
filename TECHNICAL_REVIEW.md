@@ -461,7 +461,7 @@ frame_indices = np.linspace(
 1. `cap.set(...)` jumps to the chosen frame and `cap.read()` reads it.
 2. If it can't be read, it saves zeros and adds one to `missing`.
 3. If it can, `holistic.process_frame` gets the numbers.
-4. `cv2.imshow` shows the drawing, and `cv2.waitKey(1)` gives the window time to update.
+4. Only if you asked for the preview, `cv2.imshow` shows the drawing, and `cv2.waitKey(1)` gives the window time to update.
 5. It saves the numbers in `0.npy`, `1.npy`, … If nobody was found, they are zeros and `missing` goes up too.
 
 **Why save zeros instead of skipping the frame?** So every sequence always has all its files.
@@ -472,7 +472,7 @@ frame_indices = np.linspace(
 
 **Decision: no mirror.** A mirror swaps the left hand and the right hand. Training and the camera must see the same thing.
 
-**Step 5: keep or drop.** If too many frames were missing, it wipes the sequence. If not, it counts it as saved. Then it waits one second (`time.sleep(1)`) and continues. At the end it shows how many it saved and how many it dropped.
+**Step 5: keep or drop.** If too many frames were missing, it wipes the sequence. If not, it counts it as saved. At the end it shows how many it saved and how many it dropped.
 
 ---
 
@@ -698,6 +698,7 @@ The tests in `tests/` are inspectors that check the code without a camera, real 
 | File | What it guards |
 |---|---|
 | `test_data_extraction.py` | Videos are shared out properly and nobody uses a mirror |
+| `test_extraction_preview.py` | The preview window opens only when you ask for it, and extraction doesn't pause |
 | `test_issue5.py` | `config.json`, the chosen signs and the website link |
 | `test_issue17.py` | The submenus don't crash on bad paths |
 | `test_issue19.py` | Frames without detection leave no gaps |
@@ -729,9 +730,8 @@ A good technical review also tells you what isn't perfect. This is what the code
 
 **They affect convenience**
 
-7. **The one-second pause per sequence** adds about 20 minutes with 12 signs and 100 sequences.
-8. **The bars of the last signs may fall outside the image.** Each one takes 40 pixels, and 12 don't fit on a camera that is 480 pixels tall.
-9. **You can't repeat a sign twice in a row** in the live sentence.
+7. **The bars of the last signs may fall outside the image.** Each one takes 40 pixels, and 12 don't fit on a camera that is 480 pixels tall.
+8. **You can't repeat a sign twice in a row** in the live sentence.
 
 **Code that isn't used today:** `random_augmentation`, `cmd_video_editing_placeholder` and `get_video_by_name`.
 

@@ -73,7 +73,7 @@ Usa las opciones del menú en este orden:
 |---|---|---|
 | **1** | Crear directorios necesarios | Crea `Test_Videos/`, `MP_Data/` y `Unedited_videos/` en el workspace, con una subcarpeta por seña. |
 | 2 | Editar y recortar videos | *Aún no está implementada.* No hace nada. |
-| **3** | Procesar y extraer datos de video | Extrae los puntos clave de tus videos a `MP_Data/`. Primero pide la confianza de MediaPipe. |
+| **3** | Procesar y extraer datos de video | Extrae los puntos clave de tus videos a `MP_Data/`. Primero pide la confianza de MediaPipe y luego pregunta si quieres una ventana de vista previa: escribe `s` para verla o presiona Enter para extraer sin ella. |
 | 4 | Procesar videos en lote | Pasa MediaPipe por los videos para que revises la detección. **No guarda datos.** |
 | **5** | Label Data | Etiqueta las secuencias y las divide en entrenamiento, validación y prueba (cerca de 70 / 15 / 15), [sin compartir videos ni personas](#cómo-se-dividen-los-datos). |
 | **6** | Train LSTM | Entrena el modelo. Dentro de su menú, la opción 3 guarda el modelo con sus archivos de etiquetas, división y métricas, y la opción 4 muestra el reporte de evaluación. |
