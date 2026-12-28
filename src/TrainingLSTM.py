@@ -1,9 +1,10 @@
 # Developed by Anthony Villalobos 08/01/2025
-# Updated by Anthony Villalobos 30/12/2025
+# Updated by Anthony Villalobos 27/12/2026
 
 import json
 from pathlib import Path
 
+import keras
 import numpy as np
 from DataLabelling import DataLabelling
 from keras.callbacks import EarlyStopping, ReduceLROnPlateau, TensorBoard
@@ -15,13 +16,14 @@ from Utilities import Utilities
 
 
 class TrainingLSTM:
-    def __init__(self, signs, repetitions, frames, mp_path, model_path, epochs):
+    def __init__(self, signs, repetitions, frames, mp_path, model_path, epochs, seed):
         self.model = None
         self.labeller = DataLabelling(signs=signs, repetitions=repetitions, frames=frames, mp_path=mp_path)
         self.signs = signs
         self.frames = frames
         self.model_path = Path(model_path)
         self.epochs = epochs
+        self.seed = seed
         self.input_shape = None  # (frames, feature_dim) of the trained model, written to the labels file on save
         self.logger = Utilities.setup_logging()
 
@@ -43,6 +45,7 @@ class TrainingLSTM:
 
         try:
             model = Sequential()
+            keras.utils.set_random_seed(self.seed)  # same seed and data give the same metrics
             # Split data (kept local until training succeeds, so a failed run leaves the previous model and its data intact)
             x_train, x_val, x_test, y_train, y_val, y_test = self.labeller.split_data()
 
@@ -50,29 +53,27 @@ class TrainingLSTM:
             # LSTM Layer 1
 
             """64 units, return_sequences=True to return the full sequence for the next LSTM layer,
-            tanh activation function, recurrent_dropout to avoid overfitting
+            tanh activation function. No recurrent_dropout: it disables the fast cuDNN kernel on GPU
             BatchNormalization: Normalization to stabilize the learning process
             DropOut: turns some neurons off to avoid overfitting, 30% of the neurons will be turned off
             """
             # frames from config, feature_dim from the extracted keypoints
             input_shape = (self.frames, np.shape(x_train)[-1])
-            model.add(
-                LSTM(64, return_sequences=True, activation="tanh", input_shape=input_shape, recurrent_dropout=0.2)
-            )
+            model.add(LSTM(64, return_sequences=True, activation="tanh", input_shape=input_shape))
             model.add(BatchNormalization())
             model.add(Dropout(0.3))
 
             # LSTM Layer 2
             """Takes the data from the previous layer and returns the full sequence again.
             this helps to refine the features extracted by the first layer."""
-            model.add(LSTM(64, return_sequences=True, activation="tanh", recurrent_dropout=0.2))
+            model.add(LSTM(64, return_sequences=True, activation="tanh"))
             model.add(BatchNormalization())
             model.add(Dropout(0.3))
 
             # LSTM Layer 3
             """Takes the data from the previous layer and returns the last output.
             This is the last LSTM layer before the dense layers."""
-            model.add(LSTM(32, return_sequences=False, activation="tanh", recurrent_dropout=0.2))
+            model.add(LSTM(32, return_sequences=False, activation="tanh"))
             model.add(BatchNormalization())
             model.add(Dropout(0.3))
 
@@ -80,10 +81,8 @@ class TrainingLSTM:
             """After the final LSTM Layer we kerasreturn a vector of 32 units
             With this we want to move to the dense layers to classify the data.
             Relu is used here instead of tanh because it is more efficient for classification tasks.
-            The final layer has the number of 16 to forze the model to learn the features of the data."""
+            The final layer has one output per sign."""
             model.add(Dense(32, activation="relu"))
-            model.add(Dropout(0.3))
-            model.add(Dense(16, activation="relu"))
             model.add(Dropout(0.3))
             model.add(Dense(len(self.signs), activation="softmax"))
 

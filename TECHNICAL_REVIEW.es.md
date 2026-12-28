@@ -128,8 +128,9 @@ class Context:
 | `DEFAULT_FRAMES = 30` | Cada secuencia tiene 30 cuadros. |
 | `DEFAULT_SIGNS` | Las 12 señas iniciales. |
 | `DEFAULT_CONFIDENCE = 0.7` | MediaPipe debe estar al menos 70 % seguro. |
-| `DEFAULT_EPOCHS = 2000` | El máximo de lecturas del libro. Casi siempre para antes. |
+| `DEFAULT_EPOCHS = 300` | El máximo de lecturas del libro. Casi siempre para antes. |
 | `DEFAULT_MODEL_FILENAME` | Cómo se llama el archivo del modelo. |
+| `DEFAULT_SEED = 42` | El punto de partida de los números al azar del entrenamiento. La misma semilla con los mismos datos da las mismas notas. |
 
 ```python
 signs: list[str] = field(default_factory=lambda: list(Context.DEFAULT_SIGNS))
@@ -557,7 +558,7 @@ Las opciones 2, 3 y 4 no funcionan hasta entrenar: no se puede calificar a quien
 es = EarlyStopping(monitor="val_loss", patience=20, restore_best_weights=True)
 ```
 
-- **`EarlyStopping`**: si pasan 20 épocas sin mejorar, para y recupera la mejor versión. Por eso 2000 épocas es un máximo y no una obligación.
+- **`EarlyStopping`**: si pasan 20 épocas sin mejorar, para y recupera la mejor versión. Por eso 300 épocas es un máximo y no una obligación.
 - **`ReduceLROnPlateau`**: si pasan 5 épocas sin mejorar, reduce los pasos de aprendizaje a la mitad. Es como caminar más despacio cuando ya casi llegas.
 
 5 es menor que 20 a propósito: primero prueba ir más despacio y, solo si tampoco sirve, se rinde.
@@ -569,14 +570,13 @@ es = EarlyStopping(monitor="val_loss", patience=20, restore_best_weights=True)
 | `LSTM(64, return_sequences=True)` | Mira los cuadros en orden y toma notas de **cada** cuadro. |
 | `LSTM(64, return_sequences=True)` | Lee esas notas y toma otras mejores. |
 | `LSTM(32, return_sequences=False)` | Resume toda la seña en 32 números. |
-| `Dense(32, relu)` y `Dense(16, relu)` | Piensan sobre el resumen. |
+| `Dense(32, relu)` | Piensa sobre el resumen. |
 | `Dense(len(self.signs), softmax)` | Da una probabilidad por seña. Todas juntas suman 1. |
 
 Entre las capas hay más ayudantes:
 
 - **`BatchNormalization`** (después de cada LSTM): mantiene los números en un rango cómodo para que aprender sea más estable.
 - **`Dropout(0.3)`**: durante el estudio apaga al azar 3 de cada 10 señales. Así nadie depende de un solo truco, y cuesta más memorizar.
-- **`recurrent_dropout=0.2`**: la misma idea, dentro de la memoria de la LSTM.
 
 **¿Por qué una LSTM?** Una seña es movimiento. Una sola foto no dice si la mano sube o baja, pero los cuadros en orden sí.
 

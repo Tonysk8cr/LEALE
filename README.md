@@ -154,7 +154,7 @@ Example `config.json`:
     "output_model_filename": "greetings_v1.keras"
   },
   "parameters": { "sequences_per_action": 100, "frames_per_sequence": 30, "detection_confidence": 0.7 },
-  "training": { "epochs": 2000 }
+  "training": { "epochs": 300, "seed": 42 }
 }
 ```
 
@@ -167,7 +167,8 @@ Example `config.json`:
 | `parameters.sequences_per_action` | `100` | Sequences per sign. |
 | `parameters.frames_per_sequence` | `30` | Frames per sequence. |
 | `parameters.detection_confidence` | `0.7` | MediaPipe detection confidence. The app still asks before extraction and detection. |
-| `training.epochs` | `2000` | Maximum training epochs. Training stops earlier when validation loss stops improving. |
+| `training.epochs` | `300` | Maximum training epochs. Training stops earlier when validation loss stops improving. |
+| `training.seed` | `42` | Random seed for training, from 0 to 4294967295. The same seed and data give the same metrics, apart from small GPU differences. It does not change which videos go to train, validation and test. To compare two configurations, train each with several seeds: one run can be better or worse by luck. |
 
 - Paths are relative to the workspace and must stay inside it: absolute paths, network paths and `..` are rejected. Links that lead outside are rejected too.
 - Each sign is used as a folder name, so it can't contain `/` or `\`.

@@ -1,6 +1,6 @@
 # Developed by Anthony Villalobos 08/01/2025
 # Adapted to use a VIDEO instead of the camera
-# Updated by Anthony Villalobos 23/09/2025
+# Updated by Anthony Villalobos 27/12/2026
 
 import argparse
 import json
@@ -40,8 +40,9 @@ class Context:
         "TRABAJAR",
     )
     DEFAULT_CONFIDENCE = 0.7
-    DEFAULT_EPOCHS = 2000
+    DEFAULT_EPOCHS = 300
     DEFAULT_MODEL_FILENAME = "action_recognition_model.keras"
+    DEFAULT_SEED = 42
 
     repetitions: int = DEFAULT_REPETITIONS
     frames: int = DEFAULT_FRAMES
@@ -53,6 +54,7 @@ class Context:
     workspace_path: Path = field(default_factory=lambda: DEFAULT_WORKSPACE)
     confidence: float = DEFAULT_CONFIDENCE
     epochs: int = DEFAULT_EPOCHS
+    seed: int = DEFAULT_SEED
     model_path: str = ""
 
     def __str__(self) -> str:
@@ -112,6 +114,9 @@ def load_workspace(workspace: Path) -> Context:
     ):
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(f"{name} debe ser un entero positivo")
+    seed = sections["training"].get("seed", Context.DEFAULT_SEED)
+    if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2**32:  # the range NumPy accepts
+        raise ValueError(f"training.seed debe ser un entero entre 0 y {2**32 - 1}")
     model_filename = paths.get("output_model_filename", Context.DEFAULT_MODEL_FILENAME)
     if not isinstance(model_filename, str) or not model_filename.endswith(".keras"):
         raise ValueError("paths.output_model_filename debe terminar en .keras")
@@ -132,6 +137,7 @@ def load_workspace(workspace: Path) -> Context:
         workspace_path=workspace,
         confidence=float(confidence),
         epochs=epochs,
+        seed=seed,
         model_path=_path_inside(workspace, "paths.output_model_filename", model_filename),
     )
 
@@ -273,6 +279,7 @@ def cmd_train_lstm_model(ctx: Context) -> bool:
         mp_path=ctx.mp_path,
         model_path=ctx.model_path,
         epochs=ctx.epochs,
+        seed=ctx.seed,
     )
     training.build_model()
     return True

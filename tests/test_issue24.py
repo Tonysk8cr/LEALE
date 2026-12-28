@@ -172,7 +172,7 @@ class TestReport(TempDirTest):
 
     def setUp(self):
         super().setUp()
-        trainer = load_training().TrainingLSTM(list(self.SIGNS), 1, 30, Path(), self.root / "g.keras", 10)
+        trainer = load_training().TrainingLSTM(list(self.SIGNS), 1, 30, Path(), self.root / "g.keras", 10, 42)
         # MAL has no test data; true signs 0 0 1 2, predicted 0 1 1 3
         y_test = np.eye(5)[[0, 0, 1, 2]]
         trainer.labeller.split_data.return_value = (np.zeros((1, 30, 1662)), [0], np.zeros((4, 1)), [0], [0], y_test)

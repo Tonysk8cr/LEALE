@@ -154,7 +154,7 @@ Ejemplo de `config.json`:
     "output_model_filename": "greetings_v1.keras"
   },
   "parameters": { "sequences_per_action": 100, "frames_per_sequence": 30, "detection_confidence": 0.7 },
-  "training": { "epochs": 2000 }
+  "training": { "epochs": 300, "seed": 42 }
 }
 ```
 
@@ -167,7 +167,8 @@ Ejemplo de `config.json`:
 | `parameters.sequences_per_action` | `100` | Secuencias por seña. |
 | `parameters.frames_per_sequence` | `30` | Cuadros por secuencia. |
 | `parameters.detection_confidence` | `0.7` | Confianza de detección de MediaPipe. La aplicación igual la pregunta antes de extraer y de detectar. |
-| `training.epochs` | `2000` | Máximo de épocas de entrenamiento. Se detiene antes si la pérdida de validación deja de mejorar. |
+| `training.epochs` | `300` | Máximo de épocas de entrenamiento. Se detiene antes si la pérdida de validación deja de mejorar. |
+| `training.seed` | `42` | Semilla aleatoria del entrenamiento, de 0 a 4294967295. La misma semilla con los mismos datos da las mismas métricas, salvo pequeñas diferencias en GPU. No cambia qué videos van a entrenamiento, validación y prueba. Para comparar dos configuraciones, entrena cada una con varias semillas: una sola corrida puede salir mejor o peor por suerte. |
 
 - Las rutas son relativas al workspace y deben quedar dentro de él: se rechazan las rutas absolutas, las de red y las que usan `..`. También se rechazan los enlaces que llevan afuera.
 - Cada seña se usa como nombre de carpeta, así que no puede contener `/` ni `\`.

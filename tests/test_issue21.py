@@ -39,7 +39,7 @@ class TestLabelsFile(unittest.TestCase):
         self.dir = Path(self.temp.name)
 
     def save_trained(self, signs):
-        trainer = load_training().TrainingLSTM(signs, 1, 30, Path(), self.dir / "sub" / "g.keras", 10)
+        trainer = load_training().TrainingLSTM(signs, 1, 30, Path(), self.dir / "sub" / "g.keras", 10, 42)
         trainer.labeller.split_data.return_value = ([[[0.0] * 1662] * 30], [0], ["t"], [0], [0], [[1, 0]])
         trainer.labeller.splits = {}
         trainer.option1(MagicMock())
