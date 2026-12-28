@@ -44,6 +44,7 @@ class FakeSequential:
 
 def load():
     keras = types.ModuleType("keras")
+    keras.utils = types.SimpleNamespace(set_random_seed=MagicMock())
     stubs = {
         "keras": keras,
         "keras.callbacks": types.SimpleNamespace(
@@ -71,7 +72,7 @@ class TestTrainingMenu(unittest.TestCase):
 
     def setUp(self):
         FakeSequential.fail_fit = False
-        self.trainer = self.module.TrainingLSTM(["HOLA", "ADIOS"], 1, 30, Path(), "model.keras", 10)
+        self.trainer = self.module.TrainingLSTM(["HOLA", "ADIOS"], 1, 30, Path(), "model.keras", 10, 42)
         self.split = ([0], [0], ["test"], [0], [0], [[1, 0]])
         self.trainer.labeller.split_data.return_value = self.split
 

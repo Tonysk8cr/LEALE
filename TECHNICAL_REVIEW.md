@@ -128,8 +128,9 @@ class Context:
 | `DEFAULT_FRAMES = 30` | Each sequence has 30 frames. |
 | `DEFAULT_SIGNS` | The 12 starting signs. |
 | `DEFAULT_CONFIDENCE = 0.7` | MediaPipe must be at least 70% sure. |
-| `DEFAULT_EPOCHS = 2000` | The most times the book can be read. It almost always stops earlier. |
+| `DEFAULT_EPOCHS = 300` | The most times the book can be read. It almost always stops earlier. |
 | `DEFAULT_MODEL_FILENAME` | The name of the model file. |
+| `DEFAULT_SEED = 42` | The starting point for the random numbers in training. The same seed and data give the same grades. |
 
 ```python
 signs: list[str] = field(default_factory=lambda: list(Context.DEFAULT_SIGNS))
@@ -557,7 +558,7 @@ Options 2, 3 and 4 don't work until you train: you can't grade someone who hasn'
 es = EarlyStopping(monitor="val_loss", patience=20, restore_best_weights=True)
 ```
 
-- **`EarlyStopping`**: after 20 epochs without improvement, it stops and brings back the best version. That is why 2000 epochs is a maximum and not an obligation.
+- **`EarlyStopping`**: after 20 epochs without improvement, it stops and brings back the best version. That is why 300 epochs is a maximum and not an obligation.
 - **`ReduceLROnPlateau`**: after 5 epochs without improvement, it halves the learning steps. It is like walking more slowly when you are almost there.
 
 5 is smaller than 20 on purpose: it tries going slower first and only gives up if that doesn't help either.
@@ -569,14 +570,13 @@ es = EarlyStopping(monitor="val_loss", patience=20, restore_best_weights=True)
 | `LSTM(64, return_sequences=True)` | Looks at the frames in order and takes notes on **each** one. |
 | `LSTM(64, return_sequences=True)` | Reads those notes and takes better ones. |
 | `LSTM(32, return_sequences=False)` | Sums up the whole sign in 32 numbers. |
-| `Dense(32, relu)` and `Dense(16, relu)` | Think about the summary. |
+| `Dense(32, relu)` | Thinks about the summary. |
 | `Dense(len(self.signs), softmax)` | Gives one probability per sign. Together they add up to 1. |
 
 There are more helpers between the layers:
 
 - **`BatchNormalization`** (after each LSTM): keeps the numbers in a comfortable range so learning is steadier.
 - **`Dropout(0.3)`**: while studying, it turns off 3 out of every 10 signals at random. That way nobody depends on a single trick, and memorizing is harder.
-- **`recurrent_dropout=0.2`**: the same idea, inside the LSTM's memory.
 
 **Why an LSTM?** A sign is movement. A single photo doesn't tell you whether the hand is going up or down, but frames in order do.
 
