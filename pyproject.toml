@@ -15,7 +15,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.5.1",
-    "ruff>=0.14.10",
+    "ruff>=0.17.8",
 ]
 
 jax = [
@@ -32,7 +32,7 @@ line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
-extend-select = [
+select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
     "F",   # Pyflakes

@@ -49,7 +49,6 @@ Every issue, feature or bug fix includes at least one automated test. Only chang
    ```
    uv run pre-commit run --files <changed files>
    ```
-   Use this instead of `uv run ruff`: the hook pins a different Ruff version, with different results.
 
 What a test must look like:
 

@@ -6,12 +6,13 @@ from pathlib import Path
 
 import keras
 import numpy as np
-from DataLabelling import DataLabelling
 from keras.callbacks import EarlyStopping, ReduceLROnPlateau, TensorBoard
 from keras.layers import LSTM, BatchNormalization, Dense, Dropout
 from keras.models import Sequential
 from keras.optimizers import Adam
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+from DataLabelling import DataLabelling
 from Utilities import Utilities
 
 
