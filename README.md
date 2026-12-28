@@ -247,7 +247,7 @@ LEALE/
 
 ## Contributing
 
-LEALE is open source under the [MIT License](LICENSE). Use it freely, and please don't charge others for it. The project exists to help the people who need it most.
+LEALE is open source under the [MIT License](LICENSE). The project exists to help the people who need it most.
 
 Want to take part, or have an idea? We'd love to hear from you! Start a conversation in [Discussions](https://github.com/Tonysk8cr/LEALE/discussions), or open a pull request directly. If it fits the project's purpose and its code, we'll gladly accept it.
 
@@ -269,6 +269,12 @@ To contribute code (the [technical review](TECHNICAL_REVIEW.md) helps you find y
 
 - [@Tonysk8cr](https://github.com/Tonysk8cr)
 - [@eariassoto](https://github.com/eariassoto)
+
+## Dataset and privacy
+
+The MIT License covers the code only, **not the videos or any dataset**.
+
+There is no public dataset yet. For now we work with a few short videos of different people, recorded locally. Those videos are not shared, and won't be. If we publish a dataset in the future, it will be through a proper process with the consent of the people in it, following Costa Rica's data protection law (Ley 8968).
 
 ## Credits
 
