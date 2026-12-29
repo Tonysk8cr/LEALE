@@ -211,6 +211,21 @@ uv run --group jax env KERAS_BACKEND=jax python ./src/App.py
 uv run --group torch env KERAS_BACKEND=torch python ./src/App.py
 ```
 
+### Train on an NVIDIA GPU on Windows
+
+TensorFlow has no GPU support on native Windows, so use PyTorch. You need an NVIDIA GPU with an up-to-date driver, but not the CUDA Toolkit. The first run downloads a large file.
+
+1. Check that PyTorch sees your GPU. It must print `True`:
+   ```powershell
+   uv run --group torch python -c "import torch; print(torch.cuda.is_available())"
+   ```
+2. Start LEALE with PyTorch and train as usual (options 5 and 6). Keras uses the GPU on its own:
+   ```powershell
+   $env:KERAS_BACKEND = "torch"; uv run --group torch ./src/App.py
+   ```
+
+If it prints `False`, update your NVIDIA driver and try again.
+
 ---
 
 ## Project structure

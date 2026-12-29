@@ -1,7 +1,7 @@
 [project]
 name = "leale"
 version = "0.1.0"
-description = "Add your description here"
+description = "CL tool to help us build a ml action recognition model"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -25,6 +25,17 @@ jax = [
 
 torch = [
     "torch",
+]
+
+# PyPI only has CPU wheels of torch for Windows
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
 ]
 
 [tool.ruff]
