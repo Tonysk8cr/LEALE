@@ -11,11 +11,11 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-SOURCE = Path(__file__).resolve().parents[1] / "src"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "letw"
 
 
 def load_file(name, filename):
-    spec = importlib.util.spec_from_file_location(name, SOURCE / filename)
+    spec = importlib.util.spec_from_file_location(f"letw.{name}", SOURCE / filename)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -23,7 +23,7 @@ def load_file(name, filename):
 
 def load_utilities():
     """Real Utilities, with cv2 and MediaPipe stubbed out."""
-    stubs = {"cv2": MagicMock(), "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock())}
+    stubs = {"cv2": MagicMock(), "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock())}
     with patch.dict(sys.modules, stubs):
         return load_file("utilities_issue17", "Utilities.py")
 
@@ -35,16 +35,16 @@ class TestAppMenus(unittest.TestCase):
     def setUpClass(cls):
         cls.processor_class = MagicMock()
         stubs = {
-            "Strings": load_file("Strings", "Strings.py"),
-            "Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
-            "CreateProjectDirsCommand": types.SimpleNamespace(CreateProjectDirsCommand=MagicMock()),
-            "DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
-            "RealtimePrediction": types.SimpleNamespace(RealtimeDetection=MagicMock()),
-            "TrainingLSTM": types.SimpleNamespace(TrainingLSTM=MagicMock()),
-            "VideoBatchProcessor": types.SimpleNamespace(VideoBatchProcessor=cls.processor_class),
+            "letw.Strings": load_file("Strings", "Strings.py"),
+            "letw.Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
+            "letw.CreateProjectDirsCommand": types.SimpleNamespace(CreateProjectDirsCommand=MagicMock()),
+            "letw.DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
+            "letw.RealtimePrediction": types.SimpleNamespace(RealtimeDetection=MagicMock()),
+            "letw.TrainingLSTM": types.SimpleNamespace(TrainingLSTM=MagicMock()),
+            "letw.VideoBatchProcessor": types.SimpleNamespace(VideoBatchProcessor=cls.processor_class),
         }
         with patch.dict(sys.modules, stubs):
-            cls.app = load_file("app_issue17", "App.py")
+            cls.app = load_file("app_issue17", "app.py")
 
     def setUp(self):
         self.processor_class.reset_mock(side_effect=True, return_value=True)
@@ -149,8 +149,8 @@ class TestExtractSinglePath(unittest.TestCase):
         cls.extractor_class = MagicMock()
         utilities = load_utilities()
         stubs = {
-            "Utilities": utilities,
-            "DataExtraction": types.SimpleNamespace(DataExtractor=cls.extractor_class),
+            "letw.Utilities": utilities,
+            "letw.DataExtraction": types.SimpleNamespace(DataExtractor=cls.extractor_class),
         }
         with patch.dict(sys.modules, stubs):
             cls.module = load_file("video_batch_processor_issue17", "VideoBatchProcessor.py")

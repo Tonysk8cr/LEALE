@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "src"
+SOURCE = ROOT / "src" / "letw"
 
 VIDEO_SUFFIXES = {".mov", ".mp4", ".avi", ".mkv"}
 BINARY_SUFFIXES = {".keras", ".h5", ".deb", ".npy", ".pdf", ".log"}

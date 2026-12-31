@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 from test_issue20 import FakeSequential
 from test_issue20 import load as load_training
 
-SOURCE = Path(__file__).resolve().parents[1] / "src"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "letw"
 
 
 def load_realtime():
@@ -22,11 +22,11 @@ def load_realtime():
         "cv2": MagicMock(),
         "keras": types.ModuleType("keras"),
         "keras.models": types.SimpleNamespace(load_model=MagicMock()),
-        "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock()),
-        "Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
+        "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock()),
+        "letw.Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
     }
     with patch.dict(sys.modules, stubs):
-        spec = importlib.util.spec_from_file_location("realtime_issue21", SOURCE / "RealtimePrediction.py")
+        spec = importlib.util.spec_from_file_location("letw.realtime_issue21", SOURCE / "RealtimePrediction.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return module

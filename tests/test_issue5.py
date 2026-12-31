@@ -15,16 +15,16 @@ from test_issue17 import load_file
 
 def load_app():
     stubs = {
-        "Strings": load_file("Strings", "Strings.py"),
-        "Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
-        "CreateProjectDirsCommand": types.SimpleNamespace(CreateProjectDirsCommand=MagicMock()),
-        "DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
-        "RealtimePrediction": types.SimpleNamespace(RealtimeDetection=MagicMock()),
-        "TrainingLSTM": types.SimpleNamespace(TrainingLSTM=MagicMock()),
-        "VideoBatchProcessor": types.SimpleNamespace(VideoBatchProcessor=MagicMock()),
+        "letw.Strings": load_file("Strings", "Strings.py"),
+        "letw.Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
+        "letw.CreateProjectDirsCommand": types.SimpleNamespace(CreateProjectDirsCommand=MagicMock()),
+        "letw.DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
+        "letw.RealtimePrediction": types.SimpleNamespace(RealtimeDetection=MagicMock()),
+        "letw.TrainingLSTM": types.SimpleNamespace(TrainingLSTM=MagicMock()),
+        "letw.VideoBatchProcessor": types.SimpleNamespace(VideoBatchProcessor=MagicMock()),
     }
     with patch.dict(sys.modules, stubs):
-        return load_file("app_issue5", "App.py")
+        return load_file("app_issue5", "app.py")
 
 
 class TestWorkspaceConfig(unittest.TestCase):
@@ -101,7 +101,7 @@ class TestWelcomeMessage(unittest.TestCase):
             (Path(temp) / "config.json").write_text("{}", encoding="utf-8")
             output = io.StringIO()
             with (
-                patch.object(sys, "argv", ["App.py", "--workspace", temp]),
+                patch.object(sys, "argv", ["app.py", "--workspace", temp]),
                 patch("builtins.input", return_value="8"),  # Salir
                 contextlib.redirect_stdout(output),
             ):
@@ -129,8 +129,8 @@ class TestSelectedActionsFilter(unittest.TestCase):
 
         real = load_utilities().Utilities
         stubs = {
-            "DataExtraction": types.SimpleNamespace(DataExtractor=MagicMock()),
-            "Utilities": types.SimpleNamespace(
+            "letw.DataExtraction": types.SimpleNamespace(DataExtractor=MagicMock()),
+            "letw.Utilities": types.SimpleNamespace(
                 Utilities=types.SimpleNamespace(get_video_by_action=real.get_video_by_action, setup_logging=MagicMock)
             ),
         }

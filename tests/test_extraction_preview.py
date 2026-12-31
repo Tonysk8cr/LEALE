@@ -24,7 +24,7 @@ class TestExtractionPreview(unittest.TestCase):
         self.utilities = MagicMock()
         self.utilities.SOURCE_FILE = "source.json"
         self.utilities.get_video_paths.return_value = [str(self.root / "hello.mp4")]
-        source = Path(__file__).resolve().parents[1] / "src"
+        source = Path(__file__).resolve().parents[1] / "src" / "letw"
         modules = {"cv2": self.cv2, "numpy": self.numpy}
         for name, attribute, value in (
             ("Utilities", "Utilities", self.utilities),
@@ -34,13 +34,13 @@ class TestExtractionPreview(unittest.TestCase):
             ("RealtimePrediction", "RealtimeDetection", MagicMock()),
             ("TrainingLSTM", "TrainingLSTM", MagicMock()),
         ):
-            modules[name] = types.ModuleType(name)
-            setattr(modules[name], attribute, value)
+            modules[f"letw.{name}"] = types.ModuleType(name)
+            setattr(modules[f"letw.{name}"], attribute, value)
         with patch.dict(sys.modules, modules):
-            for name in ("Strings", "DataExtraction", "VideoBatchProcessor", "App"):
-                spec = importlib.util.spec_from_file_location(name, source / f"{name}.py")
+            for name in ("Strings", "DataExtraction", "VideoBatchProcessor", "app"):
+                spec = importlib.util.spec_from_file_location(f"letw.{name}", source / f"{name}.py")
                 module = importlib.util.module_from_spec(spec)
-                sys.modules[name] = module
+                sys.modules[f"letw.{name}"] = module
                 spec.loader.exec_module(module)
                 setattr(self, name, module)
         capture = self.cv2.VideoCapture.return_value
@@ -85,40 +85,40 @@ class TestExtractionPreview(unittest.TestCase):
                     self.assertEqual(processor.data_extractor.process_video.call_args.kwargs["preview"], preview)
 
     def test_menu_defaults_to_headless_and_allows_explicit_opt_in(self):
-        context = self.App.Context(video_paths=str(self.root), mp_path=str(self.root / "output"))
+        context = self.app.Context(video_paths=str(self.root), mp_path=str(self.root / "output"))
         for answer, expected in (("", False), ("n", False), ("s", True), (" S ", True)):
             with (
                 self.subTest(answer=answer),
                 patch("builtins.input", side_effect=["0.7", "2", answer]),
-                patch.object(self.App, "_create_video_processor") as create,
+                patch.object(self.app, "_create_video_processor") as create,
                 redirect_stdout(StringIO()),
             ):
-                self.assertTrue(self.App.cmd_extract_data_from_videos(context))
+                self.assertTrue(self.app.cmd_extract_data_from_videos(context))
                 create.assert_called_once_with(context, 0.7, directory=str(self.root), preview=expected)
                 create.return_value.extract_parent_path.assert_called_once_with()
 
     def test_return_to_menu_does_not_ask_for_preview(self):
         with (
             patch("builtins.input", side_effect=["0.7", "3"]) as user_input,
-            patch.object(self.App, "_create_video_processor") as create,
+            patch.object(self.app, "_create_video_processor") as create,
             redirect_stdout(StringIO()),
         ):
-            self.assertTrue(self.App.cmd_extract_data_from_videos(self.App.Context()))
+            self.assertTrue(self.app.cmd_extract_data_from_videos(self.app.Context()))
         self.assertEqual(user_input.call_count, 2)
         create.assert_not_called()
 
     def test_single_video_preview_preserves_path_validation(self):
         video = self.root / "hello.mp4"
         video.touch()
-        context = self.App.Context()
+        context = self.app.Context()
         for path, valid in ((str(video), True), (str(self.root / "missing.mp4"), False)):
             with (
                 self.subTest(path=path),
                 patch("builtins.input", side_effect=["0.7", "1", "s", path]),
-                patch.object(self.App, "_create_video_processor") as create,
+                patch.object(self.app, "_create_video_processor") as create,
                 redirect_stdout(StringIO()),
             ):
-                self.assertTrue(self.App.cmd_extract_data_from_videos(context))
+                self.assertTrue(self.app.cmd_extract_data_from_videos(context))
                 if valid:
                     create.assert_called_once_with(context, 0.7, directory=path, preview=True)
                     create.return_value.extract_single_path.assert_called_once_with()

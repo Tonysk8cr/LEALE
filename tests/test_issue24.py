@@ -39,7 +39,7 @@ class TestExtractionRecordsSource(TempDirTest):
         self.module = load(
             "data_extraction_issue24",
             "DataExtraction.py",
-            {"cv2": self.cv2, "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=holistic)},
+            {"cv2": self.cv2, "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=holistic)},
         )
         self.capture = self.cv2.VideoCapture.return_value
         self.capture.isOpened.return_value = True
@@ -76,7 +76,7 @@ class TestGroupedSplit(TempDirTest):
     def setUpClass(cls):
         stubs = {
             "cv2": MagicMock(),
-            "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock()),
+            "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock()),
             "keras": types.ModuleType("keras"),
             "keras.utils": types.SimpleNamespace(to_categorical=fake_to_categorical),
         }

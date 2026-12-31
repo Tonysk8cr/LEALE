@@ -1,5 +1,5 @@
 # Developed by Anthony Villalobos 08/01/2025
-# Updated by Anthony Villalobos 27/12/2026
+# Updated by Anthony Villalobos 31/12/2026
 
 import json
 from pathlib import Path
@@ -12,8 +12,8 @@ from keras.models import Sequential
 from keras.optimizers import Adam
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-from DataLabelling import DataLabelling
-from Utilities import Utilities
+from .DataLabelling import DataLabelling
+from .Utilities import Utilities
 
 
 class TrainingLSTM:

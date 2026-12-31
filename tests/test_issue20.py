@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 
 import sklearn.metrics  # noqa: F401  # real one, loaded before sys.modules is patched so it is never loaded twice
 
-SOURCE = Path(__file__).resolve().parents[1] / "src"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "letw"
 
 
 class FakeSequential:
@@ -55,11 +55,11 @@ def load():
         ),
         "keras.models": types.SimpleNamespace(Sequential=FakeSequential),
         "keras.optimizers": types.SimpleNamespace(Adam=MagicMock()),
-        "DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
-        "Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
+        "letw.DataLabelling": types.SimpleNamespace(DataLabelling=MagicMock()),
+        "letw.Utilities": types.SimpleNamespace(Utilities=types.SimpleNamespace(setup_logging=MagicMock)),
     }
     with patch.dict(sys.modules, stubs):
-        spec = importlib.util.spec_from_file_location("training_lstm_issue20", SOURCE / "TrainingLSTM.py")
+        spec = importlib.util.spec_from_file_location("letw.training_lstm_issue20", SOURCE / "TrainingLSTM.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return module

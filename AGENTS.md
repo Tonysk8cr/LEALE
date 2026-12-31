@@ -13,8 +13,8 @@ Rules for AI assistants working on LEALE, which trains a Keras LSTM to recognize
 
 - **Sign videos are personal data.** Videos, `MP_Data/`, models, logs and `workspace/` stay on the contributor's machine. Keep them out of git, issues, PRs and external services, and never use `git add -f` on them.
 - **Training and live detection see the same input.** A change to how frames or keypoints are read, oriented, normalized or ordered applies to both `DataExtraction.py` and `RealtimePrediction.py`. Frames are not mirrored anywhere; mirroring as augmentation belongs to issue 32, so leave it alone until that issue is being worked on.
-- **A model and its `.labels.json` are a pair.** They are saved and loaded together. Live detection takes the signs, their order, the frame count and the keypoint size from that file, not from the sign list in `App.py`.
-- **Every path comes from the workspace.** `App.py` resolves the paths and passes them down, so the app behaves the same from any start folder.
+- **A model and its `.labels.json` are a pair.** They are saved and loaded together. Live detection takes the signs, their order, the frame count and the keypoint size from that file, not from the sign list in `app.py`.
+- **Every path comes from the workspace.** `app.py` resolves the paths and passes them down, so the app behaves the same from any start folder.
 - **Keras stays backend-neutral.** Import from `keras`, never from `tensorflow`: the same code must run on TensorFlow, PyTorch and JAX.
 - **Say when data or models become outdated.** If a change alters the keypoints, tell the contributor to extract again (option 3), then retrain and save (option 6). If it only alters the model or the training, retraining is enough.
 - **When a file is updated we should modify the tag at the very top with the current date following this format: # Updated by Name Lastname Day/Month/Year**
@@ -53,7 +53,7 @@ Every issue, feature or bug fix includes at least one automated test. Only chang
 
 What a test must look like:
 
-- It runs without a webcam, a window, real videos, a network connection or a MediaPipe model. Replace `cv2` and `MediapipeHolistic` with stubs through `patch.dict(sys.modules, ...)`, as `tests/test_data_extraction.py` does.
+- It runs without a webcam, a window, real videos, a network connection or a MediaPipe model. Replace `cv2` and `letw.MediapipeHolistic` with stubs through `patch.dict(sys.modules, ...)`, as `tests/test_data_extraction.py` does.
 - It writes only inside a `tempfile.TemporaryDirectory()`, never in `workspace/`.
 - It checks behavior the issue describes (files written, values returned, messages shown), including the failure cases.
 - It loads real Keras at most once per process, because TensorFlow crashes when initialized twice. Prefer the stubs in `tests/test_issue20.py`.

@@ -56,7 +56,7 @@ flowchart LR
 git clone https://github.com/Tonysk8cr/LEALE.git
 cd LEALE
 uv sync                 # crea .venv e instala todo, TensorFlow incluido
-uv run ./src/App.py     # inicia la aplicación
+uv run letw             # inicia la aplicación
 ```
 
 La aplicación es un menú de consola. Al abrirla, muestra los enlaces al repositorio y al [sitio web](https://lealecr.com/).
@@ -139,7 +139,7 @@ Un **workspace** es una carpeta con un experimento: sus videos, puntos clave, mo
 - Con `--workspace`, usa la carpeta que le indiques y lee la configuración de su `config.json`:
 
 ```bash
-uv run ./src/App.py --workspace /ruta/a/mi_proyecto
+uv run letw --workspace /ruta/a/mi_proyecto
 ```
 
 Ejemplo de `config.json`:
@@ -175,7 +175,7 @@ Ejemplo de `config.json`:
 - Cualquier campo que omitas usa su valor por defecto.
 - Si un valor no es válido, la aplicación se detiene al iniciar y dice cuál campo está mal.
 - `app.log` y la carpeta `Logs/` de TensorBoard también se escriben dentro del workspace.
-- Los valores por defecto están en la clase `Context` de [`src/App.py`](src/App.py).
+- Los valores por defecto están en la clase `Context` de [`src/letw/app.py`](src/letw/app.py).
 
 > [!CAUTION]
 > Abre solo workspaces y modelos `.keras` de personas en quienes confíes. LEALE revisa `config.json` y Keras carga los modelos en modo seguro, pero un archivo hecho para causar daño aún puede ser peligroso.
@@ -193,10 +193,10 @@ Windows (PowerShell):
 
 ```powershell
 # JAX
-$env:KERAS_BACKEND = "jax"; uv run --group jax ./src/App.py
+$env:KERAS_BACKEND = "jax"; uv run --group jax letw
 
 # PyTorch
-$env:KERAS_BACKEND = "torch"; uv run --group torch ./src/App.py
+$env:KERAS_BACKEND = "torch"; uv run --group torch letw
 ```
 
 La variable queda activa hasta que cierres la terminal. Para volver a TensorFlow, ejecuta `Remove-Item Env:KERAS_BACKEND`.
@@ -205,10 +205,10 @@ macOS / Linux:
 
 ```bash
 # JAX
-uv run --group jax env KERAS_BACKEND=jax python ./src/App.py
+uv run --group jax env KERAS_BACKEND=jax letw
 
 # PyTorch
-uv run --group torch env KERAS_BACKEND=torch python ./src/App.py
+uv run --group torch env KERAS_BACKEND=torch letw
 ```
 
 ### Entrenar con una GPU NVIDIA en Windows
@@ -221,7 +221,7 @@ TensorFlow no puede usar la GPU en Windows nativo, así que usa PyTorch. Necesit
    ```
 2. Inicia LEALE con PyTorch y entrena como siempre (opciones 5 y 6). Keras usa la GPU automáticamente:
    ```powershell
-   $env:KERAS_BACKEND = "torch"; uv run --group torch ./src/App.py
+   $env:KERAS_BACKEND = "torch"; uv run --group torch letw
    ```
 
 Si muestra `False`, actualiza el controlador de NVIDIA e inténtalo de nuevo.
@@ -232,8 +232,8 @@ Si muestra `False`, actualiza el controlador de NVIDIA e inténtalo de nuevo.
 
 ```text
 LEALE/
-├── src/                             # código fuente
-│   ├── App.py                       # punto de entrada: menú, --workspace y config.json
+├── src/letw/                        # código fuente
+│   ├── app.py                       # punto de entrada: menú, --workspace y config.json
 │   ├── CreateProjectDirsCommand.py  # opción 1: creación de carpetas
 │   ├── MediapipeHolistic.py         # extracción de puntos con MediaPipe
 │   ├── DataExtraction.py            # opción 3: videos → .npy
