@@ -1,5 +1,5 @@
 # Developed by Anthony Villalobos 13/07/2025
-# Updated by Anthony Villalobos 03/09/2025
+# Updated by Anthony Villalobos 31/12/2026
 
 
 import json
@@ -9,8 +9,8 @@ import cv2
 import numpy as np
 from keras.models import load_model
 
-from MediapipeHolistic import MediapipeHolistic
-from Utilities import Utilities
+from .MediapipeHolistic import MediapipeHolistic
+from .Utilities import Utilities
 
 
 class RealtimeDetection:

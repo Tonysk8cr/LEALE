@@ -7,14 +7,14 @@ This document explains LEALE's code **step by step and decision by decision**, i
 - To install and use LEALE, read the [README](README.md).
 - To learn about the project, visit https://lealecr.com/.
 
-**How to read it:** open the `src/` file being explained and keep it next to this page. The snippets are real code. Where you see `...`, a part was left out. Lines that repeat (imports, `print` and log messages) are explained only once, in [Pieces that repeat](#3-pieces-that-repeat).
+**How to read it:** open the `src/letw/` file being explained and keep it next to this page. The snippets are real code. Where you see `...`, a part was left out. Lines that repeat (imports, `print` and log messages) are explained only once, in [Pieces that repeat](#3-pieces-that-repeat).
 
 ## Contents
 
 1. [The whole story](#1-the-whole-story)
 2. [New words](#2-new-words)
 3. [Pieces that repeat](#3-pieces-that-repeat)
-4. [`App.py`: the front desk](#4-apppy-the-front-desk)
+4. [`app.py`: the front desk](#4-apppy-the-front-desk)
 5. [`Strings.py`: the phrase notebook](#5-stringspy-the-phrase-notebook)
 6. [`CreateProjectDirsCommand.py`: the empty boxes](#6-createprojectdirscommandpy-the-empty-boxes)
 7. [`Utilities.py`: the toolbox](#7-utilitiespy-the-toolbox)
@@ -94,19 +94,19 @@ These lines appear in almost every file:
 
 ---
 
-## 4. `App.py`: the front desk
+## 4. `app.py`: the front desk
 
 This is the way in. It asks what you want to do and calls whoever knows how to do it. It does almost no heavy work.
 
 ### Where everything is kept
 
 ```python
-DEFAULT_WORKSPACE = Path(__file__).resolve().parents[1] / "workspace"  # used when --workspace is not given
+DEFAULT_WORKSPACE = Path(__file__).resolve().parents[2] / "workspace"  # used when --workspace is not given
 ```
 
-- `__file__` is the location of `App.py`.
+- `__file__` is the location of `app.py`.
 - `.resolve()` turns it into a full address.
-- `.parents[1]` climbs two steps: from `src/App.py` to the project folder.
+- `.parents[2]` climbs three steps: from `src/letw/app.py` to the project folder.
 - `/ "workspace"` adds the folder name.
 
 **Why this way?** So LEALE finds its things no matter which folder you start it from. If the path were just `"workspace"`, it would change depending on where you are standing.
@@ -253,7 +253,7 @@ It keeps menu and console text, sorted into classes that work like drawers: `Mai
 INPUT_OPTION = "Ingrese su opción ({}-{}): "
 ```
 
-The braces `{}` are blanks. `App.py` fills them with `.format(1, 8)`, which gives "Ingrese su opción (1-8): ".
+The braces `{}` are blanks. `app.py` fills them with `.format(1, 8)`, which gives "Ingrese su opción (1-8): ".
 
 `WELCOME_MESSAGE` is the greeting. It is shown once, before the menu, so the links aren't repeated on every round.
 
@@ -298,7 +298,7 @@ The name lives in one place because one file writes it (`DataExtraction`) and an
 - **`get_video_paths`**: you give it a folder and it returns its `.mp4`, `.avi` and `.mov` videos. If you give it a single file, it returns a list with that file. `.lower()` makes `.MP4` count too.
 - **`get_video_by_action`**: returns a dictionary like `{"HOLA": [videos...]}`. With `actions`, it ignores the folders of signs you didn't choose. That way one collection of videos works for several experiments.
 - **`random_augmentation`**: changes the brightness a little at random. **Nobody uses it today.**
-- **`setup_logging`**: opens the diary. `basicConfig` only obeys the first time. That is why `App.py` calls it before anyone else, with the right path, and later calls don't change the file.
+- **`setup_logging`**: opens the diary. `basicConfig` only obeys the first time. That is why `app.py` calls it before anyone else, with the right path, and later calls don't change the file.
 - **`get_last_successful_keypoints`**: watches a whole video and remembers the dots of the last frame where it found something. Option 4 uses it to answer "does MediaPipe see anything in this video?" without saving anything.
 
 ---

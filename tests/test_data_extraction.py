@@ -28,15 +28,17 @@ class TestDataExtractor(unittest.TestCase):
         )
         modules = {
             "cv2": self.cv2,
-            "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=self.holistic),
+            "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=self.holistic),
         }
-        source = Path(__file__).resolve().parents[1] / "src"
+        source = Path(__file__).resolve().parents[1] / "src" / "letw"
         with patch.dict(sys.modules, modules):
-            utility_spec = importlib.util.spec_from_file_location("Utilities", source / "Utilities.py")
+            utility_spec = importlib.util.spec_from_file_location("letw.Utilities", source / "Utilities.py")
             utilities = importlib.util.module_from_spec(utility_spec)
             utility_spec.loader.exec_module(utilities)
-            sys.modules["Utilities"] = utilities
-            spec = importlib.util.spec_from_file_location("data_extraction_under_test", source / "DataExtraction.py")
+            sys.modules["letw.Utilities"] = utilities
+            spec = importlib.util.spec_from_file_location(
+                "letw.data_extraction_under_test", source / "DataExtraction.py"
+            )
             self.module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(self.module)
         self.logger = MagicMock(spec=logging.Logger)
@@ -93,7 +95,7 @@ class TestDataExtractor(unittest.TestCase):
                         self.assertIs(call.args[0], read_frame)
 
     def test_no_module_mirrors_frames(self):
-        for path in (Path(__file__).resolve().parents[1] / "src").glob("*.py"):
+        for path in (Path(__file__).resolve().parents[1] / "src" / "letw").glob("*.py"):
             with self.subTest(file=path.name):
                 self.assertNotIn("cv2.flip", path.read_text(encoding="utf-8"))
 
@@ -125,12 +127,12 @@ class TestVideoReview(unittest.TestCase):
         utilities.get_video_by_action.return_value = {"HELLO": ["a.mp4", "b.mp4"], "BYE": ["c.mp4"]}
         utilities.get_last_successful_keypoints.side_effect = [([1.0], True), (None, False), ([1.0], True)]
         stubs = {
-            "DataExtraction": types.SimpleNamespace(DataExtractor=MagicMock()),
-            "Utilities": types.SimpleNamespace(Utilities=utilities),
+            "letw.DataExtraction": types.SimpleNamespace(DataExtractor=MagicMock()),
+            "letw.Utilities": types.SimpleNamespace(Utilities=utilities),
         }
-        source = Path(__file__).resolve().parents[1] / "src" / "VideoBatchProcessor.py"
+        source = Path(__file__).resolve().parents[1] / "src" / "letw" / "VideoBatchProcessor.py"
         with patch.dict(sys.modules, stubs):
-            spec = importlib.util.spec_from_file_location("batch_processor_under_test", source)
+            spec = importlib.util.spec_from_file_location("letw.batch_processor_under_test", source)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
         processor = module.VideoBatchProcessor("videos", 100, ["HELLO", "BYE"], 30, 0.5, "mp")

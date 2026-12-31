@@ -7,14 +7,14 @@ Este documento explica el código de LEALE **paso a paso y decisión por decisi�
 - Para instalar y usar LEALE, lee el [README](README.es.md).
 - Para conocer el proyecto, visita https://lealecr.com/.
 
-**Cómo leerlo:** abre el archivo de `src/` que se explica y ponlo al lado. Los fragmentos son código real. Donde veas `...`, se omitió una parte. Las líneas que se repiten (imports, `print` y mensajes al registro) se explican una sola vez, en [Piezas que se repiten](#3-piezas-que-se-repiten).
+**Cómo leerlo:** abre el archivo de `src/letw/` que se explica y ponlo al lado. Los fragmentos son código real. Donde veas `...`, se omitió una parte. Las líneas que se repiten (imports, `print` y mensajes al registro) se explican una sola vez, en [Piezas que se repiten](#3-piezas-que-se-repiten).
 
 ## Contenido
 
 1. [La historia completa](#1-la-historia-completa)
 2. [Palabras nuevas](#2-palabras-nuevas)
 3. [Piezas que se repiten](#3-piezas-que-se-repiten)
-4. [`App.py`: la recepción](#4-apppy-la-recepción)
+4. [`app.py`: la recepción](#4-apppy-la-recepción)
 5. [`Strings.py`: el cuaderno de frases](#5-stringspy-el-cuaderno-de-frases)
 6. [`CreateProjectDirsCommand.py`: las cajas vacías](#6-createprojectdirscommandpy-las-cajas-vacías)
 7. [`Utilities.py`: la caja de herramientas](#7-utilitiespy-la-caja-de-herramientas)
@@ -94,19 +94,19 @@ Estas líneas aparecen en casi todos los archivos:
 
 ---
 
-## 4. `App.py`: la recepción
+## 4. `app.py`: la recepción
 
 Es la puerta de entrada. Pregunta qué quieres hacer y llama a quien sabe hacerlo. Casi no hace trabajo pesado.
 
 ### Dónde se guarda todo
 
 ```python
-DEFAULT_WORKSPACE = Path(__file__).resolve().parents[1] / "workspace"  # used when --workspace is not given
+DEFAULT_WORKSPACE = Path(__file__).resolve().parents[2] / "workspace"  # used when --workspace is not given
 ```
 
-- `__file__` es la ubicación de `App.py`.
+- `__file__` es la ubicación de `app.py`.
 - `.resolve()` la convierte en una dirección completa.
-- `.parents[1]` sube dos escalones: de `src/App.py` a la carpeta del proyecto.
+- `.parents[2]` sube tres escalones: de `src/letw/app.py` a la carpeta del proyecto.
 - `/ "workspace"` agrega el nombre de la carpeta.
 
 **¿Por qué así?** Para que LEALE encuentre sus cosas sin importar desde qué carpeta lo abras. Si la ruta fuera solo `"workspace"`, cambiaría según dónde estés parado.
@@ -253,7 +253,7 @@ Guarda textos del menú y de la consola, ordenados en clases que funcionan como 
 INPUT_OPTION = "Ingrese su opción ({}-{}): "
 ```
 
-Las llaves `{}` son espacios en blanco. `App.py` los llena con `.format(1, 8)` y queda "Ingrese su opción (1-8): ".
+Las llaves `{}` son espacios en blanco. `app.py` los llena con `.format(1, 8)` y queda "Ingrese su opción (1-8): ".
 
 `WELCOME_MESSAGE` es el saludo inicial. Sale una sola vez, antes del menú, para no repetir los enlaces en cada vuelta.
 
@@ -298,7 +298,7 @@ El nombre está en un solo lugar porque un archivo lo escribe (`DataExtraction`)
 - **`get_video_paths`**: le das una carpeta y devuelve sus videos `.mp4`, `.avi` y `.mov`. Si le das un solo archivo, devuelve una lista con ese archivo. `.lower()` hace que `.MP4` también cuente.
 - **`get_video_by_action`**: devuelve un diccionario como `{"HOLA": [videos...]}`. Con `actions`, ignora las carpetas de señas que no elegiste. Así una misma colección de videos sirve para varios experimentos.
 - **`random_augmentation`**: cambia un poco el brillo al azar. **Hoy nadie la usa.**
-- **`setup_logging`**: abre el diario. `basicConfig` solo obedece la primera vez. Por eso `App.py` la llama antes que nadie, con la ruta correcta, y las llamadas siguientes no cambian el archivo.
+- **`setup_logging`**: abre el diario. `basicConfig` solo obedece la primera vez. Por eso `app.py` la llama antes que nadie, con la ruta correcta, y las llamadas siguientes no cambian el archivo.
 - **`get_last_successful_keypoints`**: mira un video completo y recuerda los puntos del último cuadro donde encontró algo. La opción 4 la usa para responder "¿MediaPipe ve algo en este video?" sin guardar nada.
 
 ---

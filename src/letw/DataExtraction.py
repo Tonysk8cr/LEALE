@@ -1,5 +1,5 @@
 # Developed by Anthony Villalobos 08/01/2025
-# Updated by Anthony Villalobos 23/09/2025
+# Updated by Anthony Villalobos 31/12/2026
 
 import json
 import re
@@ -8,8 +8,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from MediapipeHolistic import MediapipeHolistic
-from Utilities import Utilities
+from .MediapipeHolistic import MediapipeHolistic
+from .Utilities import Utilities
 
 
 class DataExtractor:

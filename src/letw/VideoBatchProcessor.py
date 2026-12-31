@@ -1,12 +1,12 @@
 # Developed by Anthony Villalobos 08/01/2025
 # Adapted to use a VIDEO instead of the camera
-# Updated by Anthony Villalobos 23/09/2025
+# Updated by Anthony Villalobos 31/12/2026
 
 import time
 from pathlib import Path
 
-from DataExtraction import DataExtractor
-from Utilities import Utilities
+from .DataExtraction import DataExtractor
+from .Utilities import Utilities
 
 
 class VideoBatchProcessor:

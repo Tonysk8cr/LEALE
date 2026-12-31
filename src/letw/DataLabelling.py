@@ -1,5 +1,5 @@
 # Developed by Anthony Villalobos 08/01/2025
-# Updated by Anthony Villalobos 30/12/2025
+# Updated by Anthony Villalobos 31/12/2026
 
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 from keras.utils import to_categorical
 from sklearn.model_selection import GroupShuffleSplit
 
-from Utilities import Utilities
+from .Utilities import Utilities
 
 
 class DataLabelling:

@@ -1,6 +1,6 @@
 # Developed by Anthony Villalobos 08/01/2025
 # Adapted to use a VIDEO instead of the camera
-# Updated by Anthony Villalobos 27/12/2026
+# Updated by Anthony Villalobos 31/12/2026
 
 import argparse
 import json
@@ -8,15 +8,15 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path, PureWindowsPath
 
-from CreateProjectDirsCommand import CreateProjectDirsCommand
-from DataLabelling import DataLabelling
-from RealtimePrediction import RealtimeDetection
-from Strings import Strings
-from TrainingLSTM import TrainingLSTM
-from Utilities import Utilities
-from VideoBatchProcessor import VideoBatchProcessor
+from .CreateProjectDirsCommand import CreateProjectDirsCommand
+from .DataLabelling import DataLabelling
+from .RealtimePrediction import RealtimeDetection
+from .Strings import Strings
+from .TrainingLSTM import TrainingLSTM
+from .Utilities import Utilities
+from .VideoBatchProcessor import VideoBatchProcessor
 
-DEFAULT_WORKSPACE = Path(__file__).resolve().parents[1] / "workspace"  # used when --workspace is not given
+DEFAULT_WORKSPACE = Path(__file__).resolve().parents[2] / "workspace"  # used when --workspace is not given
 logger = logging.getLogger(__name__)  # its file is set in main(), once the workspace is known
 
 
@@ -375,7 +375,3 @@ def main() -> None:
         _, command = menu_items[choice_idx]
         if not command():
             menu = False
-
-
-if __name__ == "__main__":
-    main()

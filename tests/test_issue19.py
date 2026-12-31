@@ -13,17 +13,17 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-SOURCE = Path(__file__).resolve().parents[1] / "src"
+SOURCE = Path(__file__).resolve().parents[1] / "src" / "letw"
 KEYPOINTS = 1662
 
 
 def load(name, filename, modules):
     with patch.dict(sys.modules, modules):
-        utility_spec = importlib.util.spec_from_file_location("Utilities", SOURCE / "Utilities.py")
+        utility_spec = importlib.util.spec_from_file_location("letw.Utilities", SOURCE / "Utilities.py")
         utilities = importlib.util.module_from_spec(utility_spec)
         utility_spec.loader.exec_module(utilities)
-        sys.modules["Utilities"] = utilities
-        spec = importlib.util.spec_from_file_location(name, SOURCE / filename)
+        sys.modules["letw.Utilities"] = utilities
+        spec = importlib.util.spec_from_file_location(f"letw.{name}", SOURCE / filename)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return module
@@ -40,7 +40,7 @@ class TestExtraction(unittest.TestCase):
         self.module = load(
             "data_extraction_issue19",
             "DataExtraction.py",
-            {"cv2": self.cv2, "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=self.holistic)},
+            {"cv2": self.cv2, "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=self.holistic)},
         )
         self.capture = self.cv2.VideoCapture.return_value
         self.capture.isOpened.return_value = True
@@ -118,7 +118,7 @@ class TestLabelling(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # load once: TensorFlow (via keras) crashes if initialised twice in one process
-        stubs = {"cv2": MagicMock(), "MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock())}
+        stubs = {"cv2": MagicMock(), "letw.MediapipeHolistic": types.SimpleNamespace(MediapipeHolistic=MagicMock())}
         cls.module = load("data_labelling_issue19", "DataLabelling.py", stubs)
 
     def setUp(self):
